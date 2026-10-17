@@ -1,26 +1,36 @@
-#  Как работать с репозиторием финального задания
+# Kittygram
 
-## Что нужно сделать
+Сервис для публикации фотографий котов и их достижений.
 
-Настроить запуск проекта Kittygram в контейнерах и CI/CD с помощью GitHub Actions
+- Kittygram: https://kittygram.prohomework.ru/
+- Taski: https://taski.prohomework.ru/
 
-## Как проверить работу с помощью автотестов
+## Стек
 
-В корне репозитория создайте файл tests.yml со следующим содержимым:
-```yaml
-repo_owner: ваш_логин_на_гитхабе
-kittygram_domain: полная ссылка (https://доменное_имя) на ваш проект Kittygram
-taski_domain: полная ссылка (https://доменное_имя) на ваш проект Taski
-dockerhub_username: ваш_логин_на_докерхабе
+Python, Django, Django REST Framework, PostgreSQL, React,
+Gunicorn, Nginx, Docker Compose, GitHub Actions.
+
+Оба проекта размещены на одном VPS FirstByte.
+Внешний Nginx обеспечивает HTTPS и маршрутизацию по доменам.
+
+## Локальный запуск
+
+Создайте `.env` по образцу `.env.example`, задайте собственные
+SECRET_KEY и пароль PostgreSQL. Из корня проекта выполните:
+
+```bash
+docker compose up -d --build
+docker compose exec backend python manage.py migrate
+docker compose exec backend python manage.py collectstatic --noinput
 ```
 
-Скопируйте содержимое файла `.github/workflows/main.yml` в файл `kittygram_workflow.yml` в корневой директории проекта.
+Приложение доступно на http://localhost:9000/.
 
-Для локального запуска тестов создайте виртуальное окружение, установите в него зависимости из backend/requirements.txt и запустите в корневой директории проекта `pytest`.
+## CI/CD
 
-## Чек-лист для проверки перед отправкой задания
+Push в main запускает проверку стиля и тесты, сборку и публикацию
+трёх образов в Docker Hub, обновление контейнеров на VPS,
+миграции, сбор статики и Telegram-уведомление.
 
-- Проект Taski доступен по доменному имени, указанному в `tests.yml`.
-- Проект Kittygram доступен по доменному имени, указанному в `tests.yml`.
-- Пуш в ветку main запускает тестирование и деплой Kittygram, а после успешного деплоя вам приходит сообщение в телеграм.
-- В корне проекта есть файл `kittygram_workflow.yml`.
+Секреты автоматизации хранятся в GitHub Actions Secrets.
+Данные PostgreSQL и фотографии сохраняются в Docker volumes.
